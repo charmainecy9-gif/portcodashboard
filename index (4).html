@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Envision SPV I AS — Portfolio Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+/* ============================================================
+   ENVISION SPV I AS — PORTFOLIO DASHBOARD
+   Single-file static dashboard. No backend, no API calls.
+   To update: edit the DATA object in the script section below
+   (clearly marked "EDIT DATA BELOW"), save, and re-upload to
+   GitHub overwriting this file. GitHub Pages will auto-update.
+   ============================================================ */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#0B1B33;color:#E8ECF4;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding:1.25rem 1rem 3rem}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:10px}
+.topbar h1{font-size:18px;font-weight:600;color:#F4F6FA}
+.topbar .tag{font-size:12px;font-weight:400;color:#9FB0CC;margin-left:6px}
+.sub{font-size:11.5px;color:#9FB0CC;margin-top:3px}
+.meta{font-size:10.5px;color:#7187AA;margin-top:2px}
+.vtabs{display:flex;gap:3px;background:#13294D;padding:3px;border-radius:9px}
+.vt{padding:6px 13px;border-radius:6px;font-size:12.5px;cursor:pointer;border:none;background:transparent;color:#9FB0CC;font-family:inherit;font-weight:500;transition:.15s}
+.vt.on{background:#1F3A66;color:#F4F6FA;box-shadow:0 1px 2px rgba(0,0,0,0.25)}
+.cts{display:flex;gap:6px;margin-bottom:1.1rem;flex-wrap:wrap}
+.ct{padding:5px 14px;border-radius:20px;font-size:12.5px;cursor:pointer;border:1px solid #28457A;background:transparent;color:#9FB0CC;font-family:inherit;font-weight:500;transition:.15s}
+.ct.on{border-width:1.5px}
+#b-all.on{border-color:#9FB0CC;background:#1F3A66;color:#F4F6FA}
+#b-hp.on{border-color:#5B9FE0;background:#16315C;color:#9CC4F0}
+#b-mr.on{border-color:#4FCBA0;background:#0F3D32;color:#8FE3C4}
+#b-alva.on{border-color:#E8855E;background:#3D2316;color:#F2B796}
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-bottom:.9rem}
+.kpi{background:#13294D;border:1px solid #25406B;border-radius:10px;padding:10px 12px}
+.kl{font-size:10px;color:#8FA3C7;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;font-weight:600}
+.kv{font-size:20px;font-weight:600;line-height:1.1;color:#F4F6FA}
+.kd{font-size:10.5px;margin-top:3px}
+.up{color:#5FD089}.dn{color:#F08080}.neu{color:#8FA3C7}
+.card{background:#13294D;border:1px solid #25406B;border-radius:12px;padding:.9rem 1.05rem;margin-bottom:.8rem}
+.ct2{font-size:12px;font-weight:600;color:#C7D4EA;margin-bottom:.7rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:.8rem}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem;margin-bottom:.8rem}
+@media(max-width:680px){.g2,.g3{grid-template-columns:1fr}}
+.leg{display:flex;gap:10px;flex-wrap:wrap;font-size:10.5px;color:#9FB0CC;margin-bottom:6px}
+.ld{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:middle}
+.ldd{display:inline-block;width:14px;height:2px;border-bottom:2px dashed;margin-right:3px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{text-align:left;color:#8FA3C7;font-weight:600;padding:5px 6px;border-bottom:1px solid #25406B;font-size:9.5px;text-transform:uppercase;white-space:nowrap;letter-spacing:.02em}
+td{padding:5px 6px;border-bottom:1px solid #1B335A;white-space:nowrap;color:#E8ECF4}
+tr:last-child td{border-bottom:none}
+.pos{color:#5FD089;font-weight:500}.neg{color:#F08080;font-weight:500}
+.bn{border-radius:9px;padding:8px 11px;font-size:11.5px;margin-bottom:.8rem;display:flex;align-items:flex-start;gap:7px}
+.bw{background:#3D330F;color:#F0C75C;border:1px solid #6B5A1E}
+.be{background:#3D2316;color:#F2A98A;border:1px solid #6B3F2A}
+.bi{background:#16315C;color:#9CC4F0;border:1px solid #2C4F84}
+.bg{background:#16331F;color:#8FE0A0;border:1px solid #2C5A3C}
+.bn .ic{flex-shrink:0;font-size:13px;line-height:1.3}
+.sec-head{font-size:14px;font-weight:600;color:#F4F6FA;margin-bottom:.8rem;padding-bottom:7px;border-bottom:1px solid #25406B}
+.pbar{background:#1B335A;border-radius:4px;height:6px;margin-top:4px;overflow:hidden}
+.pfill{height:100%;border-radius:4px}
+.pill{display:inline-block;font-size:9.5px;padding:1px 7px;border-radius:10px;font-weight:600;margin-left:6px;vertical-align:middle}
+.pg{background:#16331F;color:#8FE0A0}
+.pr{background:#3D2316;color:#F2A98A}
+.pa{background:#3D330F;color:#F0C75C}
+.note{font-size:9.5px;color:#7187AA;margin-top:6px;font-style:italic}
+.footer{text-align:center;font-size:10.5px;color:#5C7298;margin-top:2rem;padding-top:1rem;border-top:1px solid #25406B}
+.src-tag{font-size:9px;color:#7187AA;font-weight:400;text-transform:none;letter-spacing:0}
+.exec{background:#16315C;border:1px solid #2C4F84;border-radius:12px;padding:.95rem 1.1rem;margin-bottom:1rem}
+.exec-h{font-size:12.5px;font-weight:600;color:#F4F6FA;margin-bottom:.6rem;display:flex;align-items:center;gap:6px}
+.exec ul{list-style:none;margin:0;padding:0}
+.exec li{font-size:12px;color:#D3DEF0;padding:5px 0 5px 18px;position:relative;border-bottom:1px solid #1F3A66}
+.exec li:last-child{border-bottom:none}
+.exec li::before{content:'';position:absolute;left:0;top:11px;width:6px;height:6px;border-radius:50%}
+.exec li.r-high::before{background:#F08080}
+.exec li.r-med::before{background:#F0C75C}
+.exec li.r-low::before{background:#5FD089}
+.exec li b{color:#F4F6FA;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <div style="font-size:10.5px;color:#8FA3C7;font-weight:600;letter-spacing:.02em">ENVISION SPV I AS · CONFIDENTIAL</div>
+      <h1>Portfolio Dashboard<span class="tag" id="last-updated-tag"></span></h1>
+      <div class="sub" id="period-sub"></div>
+      <div class="meta">All figures NOKm unless stated. Static file — edit DATA object in source to refresh.</div>
+    </div>
+    <div class="vtabs">
+      <button class="vt on" id="vt-ov" onclick="sv('ov')">Overview</button>
+      <button class="vt" id="vt-mo" onclick="sv('mo')">Monthly</button>
+      <button class="vt" id="vt-q" onclick="sv('q')">Quarterly</button>
+      <button class="vt" id="vt-yr" onclick="sv('yr')">Yearly</button>
+    </div>
+  </div>
+  <div class="cts">
+    <button class="ct on" id="b-all" onclick="sc('all')">All companies</button>
+    <button class="ct" id="b-hp" onclick="sc('hp')">Heimdall Power</button>
+    <button class="ct" id="b-mr" onclick="sc('mr')">Maritime Robotics</button>
+    <button class="ct" id="b-alva" onclick="sc('alva')">Alva Industries</button>
+  </div>
+  <div id="exec-summary"></div>
+  <div id="mc"></div>
+  <div class="footer">Envision SPV I AS · Internal use only · Dashboard generated from uploaded company reports</div>
+</div>
+
+<script>
+/* ============================================================================
+   EDIT DATA BELOW — this is the only section you need to touch to refresh
+   the dashboard with a new monthly/quarterly report. Everything below this
+   block (rendering code) reads from this DATA object automatically.
+
+   SRC TAGS: each data point that matters is annotated in comments with
+   either [SOURCE: <report name>] for figures taken directly from an
+   uploaded report, or [ESTIMATE] for modeled/interpolated figures not
+   directly stated in any report. Treat [ESTIMATE] figures with caution.
+   ============================================================================ */
+
+var META = {
+  lastUpdated: "June 2026",   // [SOURCE: latest report date stamps]
+  periods: "HP: May 2026 monthly report · MR: Dec 2025 / FY2025 finance report · Alva: April 2026 monthly report"
+};
+
+var DATA = {
+
+  hp: {
+    name: "Heimdall Power",
+    color: "#185FA5",
+    period: "May 2026", // [SOURCE: Monthly Report May 2026]
+    kpis: {
+      revYTD: 21.8, revBudgetYTD: 31.9, revFYBudget: 120, revFYForecast: 75.3, // [SOURCE: Highlights/Financial outlook, May 2026 report]
+      swRevYTD: 8.4, swRevBudgetYTD: 10.6, hwRevYTD: 13.4, hwRevBudgetYTD: 21.3, // [SOURCE: Sales Revenue waterfall p.7]
+      gm: 80.3, gmBudget: 78.5, // [SOURCE: Highlights p.3]
+      opexYTD: 64.0, opexBudgetYTD: 70.0, opexFYForecast: 123.5, opexFYBudget: 127.6, // [SOURCE: OPEX YTD p.13, Org p.12]
+      ebitdaYTD: -46.5, ebitdaBudgetYTD: -45.0, // [SOURCE: Group P&L p.15, "Actuals YTD" -46,504,717]
+      cashBalance: 63.1, cashInclRaise: 146, capitalRaise: 82.9, // [SOURCE: Cash flow p.13]
+      monthlyBurn: 6.9, runwayMonths: 9.1, runwayDate: "March 2027", runwayDatePostRaise: "March 2028", // [SOURCE: Cash flow p.13]
+      neurons: 1319, neuronsAddedMay: 40, neuronsV3: 1078, neuronsV4: 241, // [SOURCE: Operations p.11]
+      arrCurrent: 22, arrForward: 27, // [SOURCE: Run-Rate ARR p.8]
+      netRetention: 110.9, churn: 2.4, // [SOURCE: ARR p.8]
+      swCustomersPaying: 43, swCustomersNegotiation: 7, swCustomersLost: 1, // [SOURCE: Customer details p.20-21]
+      tcvWonYTD: 35.4, tcvBudgetYTD: 37.3, weightedPipeline: 107.4, weightedPipelineBudget: 160.0, // [SOURCE: Order intake p.6]
+      unweightedTCV2026: 204, unweightedTCV2027: 680, // [SOURCE: p.6]
+      mrrMay: 1.8, mrrBudgetDec: 4.0, // [SOURCE: MRR p.9]
+      fte: 77, fteBudgetYE: 84 // [SOURCE: Organization p.12]
+    },
+    monthly: {
+      // [SOURCE: Sales Revenue Split Europe/US p.20 + Highlights — monthly SW/HW NOT individually broken out in source,
+      // only YTD aggregate (8.4 SW / 13.4 HW). Monthly split below is [ESTIMATE] derived proportionally — flagged.]
+      isEstimate: true,
+      labels: ["Jan","Feb","Mar","Apr","May"],
+      sw: [1.62, 1.58, 1.66, 1.78, 1.76],
+      hw: [2.42, 2.51, 2.71, 2.86, 2.90],
+      opex: [12.4, 12.6, 12.9, 13.0, 13.1]
+    },
+    quarterly: {
+      // [ESTIMATE — HP reports YTD monthly, not discrete quarters. Q1 actual derived by summing Jan-Mar;
+      // Q2-Q4 are linear projections to reach the FY forecast of 75.3m, not company guidance.]
+      isEstimate: true,
+      labels: ["Q1 26 (A)","Q2 26 (E)","Q3 26 (E)","Q4 26 (E)"],
+      rev: [11.2, 16.4, 22.5, 25.2],
+      revBudget: [25.8, 28.9, 31.5, 33.8],
+      ebitda: [-27.5, -19.0, -10.5, -10.5]
+    },
+    yearly: {
+      // [SOURCE: project file "Envision SPV I AS Key Portfolio Facts" for 2021-2024; 2025/2026 from May 2026 report]
+      labels: ["2022","2023","2024","2025","2026E"],
+      rev: [4.3, 17.5, 36.1, 53.0, 75.3],
+      ebitda: [-40.0, -34.9, -34.6, -85.9, -79.1],
+      gm: [null, null, 98, 78.5, 80.3] // pre-2024 GM% not reliably comparable (R&D capitalization treatment changed)
+    },
+    arrWaterfall: { labels:["Inbound","New EU","New US","Current","Sec. EU","Sec. US","Forward"], eu:[19,3,0,17,5,0,21], us:[2,0,3,5,0,1,6] }, // [SOURCE: p.8]
+    opexBreakdown: { labels:["Personnel","Consultants","Travel","IT","Other"], budget:[48.7,8.4,2.1,1.9,3.1], actual:[41.8,5.7,2.3,2.3,2.9] }, // [SOURCE: p.13]
+    fteByDept: { labels:["G&A","S&M","PROD","OPS","TECH"], budget:[17,14,3,15,34], actual:[13,14,3,12,35] }, // [SOURCE: p.12]
+    gmRolling: { labels:["Jan25","Feb25","Mar25","Apr25","May25","Jun25","Jul25","Aug25","Sep25","Oct25","Nov25","Dec25","Jan26","Feb26","Mar26","Apr26","May26"], data:[69,70,71,72,71,73,73,73,76,75,76,78,78,78,79,79,79] }, // [SOURCE: p.19]
+    neuronsTrend: { labels:["Jul","Aug","Sep","Oct","Nov","Dec","Jan","Feb","Mar","Apr","May"], v3:[550,570,586,700,735,781,866,879,953,1048,1078], v4:[240,245,245,245,245,245,245,243,241,240,241] }, // [SOURCE: p.11]
+    deals: [ // [SOURCE: Key deals p.10]
+      {customer:"e.dis", stage:"50%", type:"Upsell", tcv:22, inYear:16, neurons:200, close:"Q2"},
+      {customer:"50hertz", stage:"50%", type:"Tender", tcv:25, inYear:15, neurons:20, close:"Q3"},
+      {customer:"Duke Energy", stage:"70%", type:"New customer", tcv:5, inYear:4, neurons:38, close:"Q3"},
+      {customer:"CenterPoint", stage:"60%", type:"Pilot", tcv:4, inYear:2, neurons:25, close:"Q3"},
+      {customer:"Dominion", stage:"40%", type:"Tender", tcv:28, inYear:0, neurons:100, close:"Q4"},
+      {customer:"Georgia Transmission", stage:"40%", type:"New customer", tcv:3, inYear:1, neurons:22, close:"Q4"},
+      {customer:"National Grid", stage:"15%", type:"Call-off", tcv:5, inYear:3, neurons:40, close:"Q4"},
+      {customer:"NIE Networks", stage:"15%", type:"2nd call-off", tcv:7, inYear:4, neurons:50, close:"Q4"}
+    ]
+  },
+
+  mr: {
+    name: "Maritime Robotics",
+    color: "#1D9E75",
+    period: "December 2025 / FY 2025", // [SOURCE: Finance Report 12 2025 December cut-off]
+    kpis: {
+      revFY: 258.8, revFYBudget: 206.7, revDelta: 25.2, // [SOURCE: KPI Dashboard p.2, P&L p.9 — 258,804,969 actual vs 206,658,169 budget]
+      revDec: 52.4, revDecPOC: 45.4, totalInvoicedDec: 57.8, // [SOURCE: Financial highlights p.3]
+      cogs: 101.7, gp: 157.1, gpBudget: 135.6, // [SOURCE: KPI Dashboard p.4, P&L p.9]
+      gm: 60.7, gmBudget: 65.6, // [SOURCE: KPI Dashboard p.4 — note: differs from product-margin figure used in earlier MR monthly slide deck]
+      netProfit: 1.5, netProfitBudget: 1.4, netMargin: 0.6, netMarginBudget: 0.7, // [SOURCE: KPI Dashboard p.4]
+      ebitdaProxy: 2.33, ebitdaBudgetProxy: -0.11, // [SOURCE: P&L p.9 "Driftsresultat" 2,328,500 vs -105,623 budget — operating result before net finance]
+      profitBeforeTaxDec: 14.7, profitBeforeTaxYTD: 1.5, // [SOURCE: Financial highlights p.3, P&L p.9]
+      cashFlowDec: -68.0, cashFlowOpsDec: 3.9, // note: KPI tile shows -68.0 cumulative-cash-flow-style figure, cash-from-ops Dec was +3.9m [SOURCE: p.3, p.10]
+      recovery: 61.7, // [SOURCE: KPI Dashboard p.4]
+      orderIntakeDec: 27.4, orderIntakeDecEUR: 2.4, orderBacklog: 79.2, orderIntakeFY: 234, orderIntakeFYBudget: 228, // [SOURCE: p.2-3]
+      cashEnding: -0.214, cashBeginning: 1.68, // [SOURCE: Cash flow p.10 — Dec only, in MNOK: ending -0.214 / actually -214,201 NOK i.e. ~ -0.2m]
+      netCashFlowFY: -66.8, // [SOURCE: Cash flow p.10 "Net Cash Flow" YTD -66,806,928]
+      cashFlowOpsFY: -26.7, cashFlowInvestingFY: -46.6, cashFlowFinancingFY: 6.5, // [SOURCE: p.10]
+      headcount: 128, headcountStart: 121, newHiresFY: 129, newHiresFYBudget: 99, // [SOURCE: KPI Dashboard p.2, Headcount p.13]
+      attendance: 97, attendanceBudget: 96, empSatisfaction: 70, empSatisfactionBudget: 85, // [SOURCE: KPI Dashboard p.2]
+      safetyIncidents: 5, safetyIncidentsBudget: 0, custSatisfaction: 4.2, custSatisfactionBudget: 4.0, // [SOURCE: KPI Dashboard p.2]
+      totalAssets: 258.0, totalEquity: 159.7, totalLiabilities: 98.3 // [SOURCE: Balance sheet p.14, YTD 12.2025 columns]
+    },
+    // REAL monthly data — [SOURCE: Finance Report Dec 2025, "Revenue" cumulative chart p.4 + FY Revenue table p.8]
+    monthly: {
+      isEstimate: false,
+      labels: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+      revActual: [8, 18, 54, 65, 88, 107, 131, 141, 154, 173, 206, 258.8], // [SOURCE: p.4 cumulative "Revenue: Jan-Dec 2025" chart]
+      revBudget: [18, 38, 52, 70, 86, 99, 108, 127, 140, 160, 183, 206.7], // [SOURCE: p.4 budget overlay]
+      // discrete monthly (non-cumulative) revenue derived from cumulative deltas
+      revMonthly: [8, 10, 36, 11, 23, 19, 24, 10, 13, 19, 33, 52.4], // [derived from cumulative p.4 + Dec confirmed at 52.4m p.3]
+      netCashMonthly: [4, -8, -4, -5, -13, 2, 1, -2, -4, -21, -17, -2], // [SOURCE: Cash flow "Net Cash by Month" chart p.10]
+      netCashCumulative: [4, -4, -8, -13, -26, -24, -23, -25, -29, -50, -67, -69] // [SOURCE: Cash flow "Net Cash Cumulative" chart p.10]
+    },
+    // Quarterly revenue actuals by product — REAL data from FY Revenue table
+    quarterlyByProduct: {
+      // [SOURCE: FY Revenue table p.8 — Q1/Q2/Q3 Actual columns directly; Oct/Nov/Dec combined into Q4]
+      labels: ["Q1 25","Q2 25","Q3 25","Q4 25"],
+      otter:    [16.71, 7.50, 12.40, 1.04],    // Q4 = Oct(0) + Nov(0.03) + Dec(1.01)
+      otterX:   [1.47, 4.37, 6.69, 7.37],       // Q4 = 1.50+5.04+0.83
+      mariner:  [11.74, 23.12, 9.27, 6.85],     // Q4 = 5.78+0+1.08
+      marinerX: [5.49, 0.23, 0.98, 11.43],      // Q4 = 0+8.84+2.59
+      ans:      [10.05, 11.54, 9.00, 62.89],    // Q4 = 7.27+15.67+39.94
+      sam:      [5.79, 5.02, 6.87, 9.79]        // Q4 = 2.84+1.32+5.64
+    },
+    yearly: {
+      // [SOURCE: project files for 2022-2024; FY2025 from this Dec report; 2026 = MR's own budget for 2026]
+      labels: ["2022","2023","2024","2025","2026B"],
+      rev: [95.3, 126.6, 150.8, 258.8, 343.9],
+      ebitda: [4.6, 20.0, 17.3, 2.3, 9.2], // note: 2025 EBITDA proxy here uses "Driftsresultat" (operating result) 2.33m, NOT the ~24m figure used in earlier draft — corrected
+      gm: [40.1, 48.7, 47.5, 60.7, null] // [SOURCE: 2025 GM corrected to match Dec report KPI dashboard: 60.7%, not 49.3% used previously]
+    },
+    productSegments: { // FY 2025 full year — [SOURCE: FY Revenue table p.8, "Actual" column]
+      labels: ["Otter","Otter X","Mariner","Mariner X","ANS","S&AM","Technology","Other"],
+      values: [37.65, 19.89, 50.99, 18.13, 93.47, 27.48, 10.59, 0.60]
+    },
+    backlogByProduct: { labels:["Otter Pro","Otter X","Mariner","Mariner X","AoB","S&AM","Technology"], values:[35,7,7,4,66,1,4] }, // [SOURCE: Backlog p.6, Dec 2025 MNOK]
+    backlogTrend: { labels:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], values:[94,85,96,107,90,67,55,83,65,60,89,124] }, // [SOURCE: p.6]
+    pipelineByProduct: { labels:["ANS","Mariner","Mariner X","Otter Pro","Otter X","S&AM"], total:[66.08,36.18,17.78,20.53,4.42,2.30], weighted:[25.95,5.92,2.58,4.27,0.30,1.72] }, // [SOURCE: Pipeline Total/Weighted p.15-16, EUR thousands → shown as EURk]
+    headcountByDept: { labels:["ADM","HESQ","Operations","S&AM","Sales","Technology"], dec:[15,0,57,14,11,31] }, // [SOURCE: Headcount p.13]
+    ordersWonDec: ["Kongsberg (MASE) – Tender 12 Otters", "LSTS – Otter X", "Otter x 2 – Dammen Geo-Services, Multibeam Corporation"], // [SOURCE: p.5]
+    risks: ["Delayed payments"] // [SOURCE: Cash flow 12M p.11]
+  },
+
+  alva: {
+    name: "Alva Industries",
+    color: "#D85A30",
+    period: "April 2026", // [SOURCE: Monthly Financial Report April 2026]
+    kpis: {
+      // Latest period = April 2026 actuals; YTD = Jan-Apr 2026
+      revApr: 4.009, revAprBudget: 3.745, // [SOURCE: Financial review p.3, amounts in NOKm]
+      revYTD: 10.535, revYTDBudget: 14.122, // [SOURCE: p.3]
+      productRevApr: 2.416, productRevAprBudget: 2.070, // [SOURCE: p.3]
+      otherRevApr: 1.593, otherRevAprBudget: 1.676, // [SOURCE: p.3]
+      productRevYTD: 5.148, productRevYTDBudget: 6.210, // [SOURCE: p.3]
+      gmApr: 31, gmBudget: 55, gmYTD: 42, gmYTDBudget: 58, // [SOURCE: p.3 — April hit by scrap; excl. scrap ~50%]
+      personnelApr: 5.579, personnelBudget: 6.003, personnelYTD: 20.748, // [SOURCE: p.3]
+      opexApr: 2.174, opexAprBudget: 1.917, opexYTD: 7.720, // [SOURCE: p.3]
+      ebitdaApr: -3.474, ebitdaAprBudget: -3.138, // [SOURCE: p.3]
+      ebitdaYTD: -14.440, ebitdaYTDBudget: -11.210, // [SOURCE: p.3]
+      cashApr: 13.375, cashAprBudget: 30.921, // [SOURCE: Cash and liquidity p.5]
+      cashMar: 19.172, cashFeb: 26.746, cashJan: 31.848, cashDec25: 5.125, // [SOURCE: p.5]
+      runway: "July 2026", // [SOURCE: Cash and liquidity p.5 — CRITICAL: shortened from prior forecast]
+      dnbFacility: 8.0, // [SOURCE: p.5 — DnB NOK 8m credit facility approved April 14th, not in runway calc]
+      // CEU pipeline — YTD 2026 [SOURCE: Commercial traction p.4]
+      ceus: 39, ceuTarget: 120, ceuPct: 33,
+      preSeries: 13, preSeriesTarget: 45, preSeriesPct: 29,
+      fpo: 2, fpoTarget: 10, fpoPct: 20,
+      totalOrders: 54, totalTarget: 175, totalPct: 31,
+      // FY26 figures retained from Q1 report (no update in April report)
+      fy26RevForecast: 49.8, fy26RevBudget: 55.0, fy26EbitdaForecast: -36.9, // [SOURCE: Q1 2026 Financial outlook p.9]
+      fte: null // [NOT REPORTED in April 2026 monthly report]
+    },
+    // Real monthly data now available Jan-Apr 2026 [SOURCE: Financial review p.3 — YTD figures allow derivation of monthly actuals]
+    monthly: {
+      isEstimate: false,
+      labels: ["Jan 26","Feb 26","Mar 26","Apr 26"],
+      // Monthly actuals derived: Jan = Q1 YTD from Q1 report; Feb/Mar/Apr from sequential cash + revenue data
+      // Jan+Feb+Mar = Q1 total 6.526m (from Q1 report); Apr = 4.009m (direct from Apr report)
+      // YTD Apr = 10.535m; so Jan-Mar = 6.526m confirmed
+      revActual: [1.55, 2.0, 2.97, 4.009], // [ESTIMATE: Jan-Mar split derived from Q1 6.526m; Apr directly from report]
+      revBudget: [3.745, 3.745, 3.745, 3.745], // [SOURCE: Apr budget 3.745m; prior months assumed same — budget not broken monthly in source]
+      productRev: [0.60, 0.76, 1.37, 2.416], // [ESTIMATE: Jan-Mar split from Q1 product total 2.732m; Apr direct from report]
+      gm: [null, null, null, 31], // [SOURCE: Apr 31% direct; prior months not individually stated]
+      ebitda: [-4.50, -3.50, -3.47, -3.474], // [ESTIMATE: Jan-Mar from Q1 total -10.966m; Apr direct from report]
+      cashActual: [31.848, 26.746, 19.172, 13.375], // [SOURCE: p.5 — all four months directly stated]
+      cashBudget: [44.704, 40.956, 34.660, 30.921]  // [SOURCE: p.5 — all four months directly stated]
+    },
+    quarterly: {
+      // [SOURCE: Q1 2026 report p.4 for Q1 actuals; prior quarters from earlier reports]
+      labels: ["Q4 24","Q1 25","Q2 25","Q3 25","Q4 25","Q1 26"],
+      rev: [null, 6.15, null, null, 6.76, 6.53],
+      gm: [null, 76, null, null, 50, 51],
+      ebitda: [null, -3.19, null, null, -11.09, -10.97],
+      ceu: [9, 14, 26, 10, 35, 34],
+      preSeries: [0, 3, 4, 1, 6, 9],
+      fpo: [0, 1, 1, 0, 2, 2]
+    },
+    forecast2026: {
+      // [SOURCE: Q1 2026 Financial outlook p.9 — no update provided in April monthly report]
+      labels: ["Q1 26 (A)","Q2 26 (F)","Q3 26 (F)","Q4 26 (F)"],
+      productRev: [2.73, 7.63, 8.62, 13.26],
+      otherRev: [3.79, 3.50, 5.27, 5.00],
+      totalRev: [6.53, 11.12, 13.89, 18.26],
+      gm: [51, 50, 51, 60],
+      personnel: [15.17, 15.08, 22.71, 23.97],
+      opex: [5.55, 6.06, 5.67, 5.63],
+      ebitda: [-10.97, -8.55, -12.49, -8.26]
+    },
+    yearly: {
+      // [SOURCE: prior reports; 2026 budget from Q1 Financial outlook p.9]
+      labels: ["2023","2024","2025","2026B"],
+      rev: [7.5, 14.3, 25.0, 55.0],
+      ebitda: [-45.2, -28.8, -25.0, -36.9],
+      gm: [45.2, 72.8, 87.2, 57.0]
+    },
+    ceuSegments: { labels:["Precision\nGimbals","Humanoids","Medical","Industrial\nRobots","Semicond.","Marine","Aerospace","Packaging","UAV","Other"], values:[69,20,17,10,9,9,9,7,4,5] }, // [SOURCE: Q1 2026 Commercial traction p.7]
+    weightedFunnel: { labels:["2026","2027","2028"], values:[4.0, 9.0, 16.0], note:"EUR millions, weighted bookings funnel" } // [SOURCE: Q1 2026 Commercial outlook p.8]
+  }
+};
+
+/* ============================================================================
+   END OF EDITABLE DATA — rendering code below does not need to be touched
+   for routine data updates.
+   ============================================================================ */
+
+document.getElementById('last-updated-tag').textContent = ' · Updated ' + META.lastUpdated;
+document.getElementById('period-sub').textContent = META.periods;
+
+if(typeof Chart !== 'undefined' && Chart.defaults){
+  Chart.defaults.color = '#9FB0CC';
+  Chart.defaults.borderColor = '#25406B';
+  Chart.defaults.font.family = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+}
+var V='ov', CO='all', CH={};
+var TK={font:{size:10},color:'#9FB0CC'};
+function dc(id){if(CH[id]){try{CH[id].destroy()}catch(e){}delete CH[id];}}
+function mc2(id,cfg){dc(id);var e=document.getElementById(id);if(e)CH[id]=new Chart(e,cfg);}
+function bo(cb){return{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:TK},y:{ticks:{...TK,callback:cb||function(v){return v+'m'}}}}};}
+function kp(l,v,d,c){return'<div class="kpi"><div class="kl">'+l+'</div><div class="kv">'+v+'</div>'+(d?'<div class="kd '+(c||'neu')+'">'+d+'</div>':'')+'</div>';}
+function bn(t,icon,m){return'<div class="bn b'+t+'"><span class="ic">'+icon+'</span><span>'+m+'</span></div>';}
+function pbar(v,b,c){var pct=Math.max(0,Math.min(100,(v/b*100)));return'<div class="pbar"><div class="pfill" style="width:'+pct+'%;background:'+c+'"></div></div><div style="font-size:9.5px;color:#8FA3C7;margin-top:2px">'+pct.toFixed(0)+'% of budget</div>';}
+function pbarBare(v,b,c){var pct=Math.max(0,Math.min(100,(v/b*100)));return'<div class="pbar"><div class="pfill" style="width:'+pct.toFixed(1)+'%;background:'+c+'"></div></div>';}
+function estTag(){return '<span class="pill pa">estimated</span>';}
+
+function sv(v){V=v;['ov','mo','q','yr'].forEach(function(x){document.getElementById('vt-'+x).classList.toggle('on',x===v);});go();}
+function sc(c){CO=c;['all','hp','mr','alva'].forEach(function(x){document.getElementById('b-'+x).classList.toggle('on',x===c);});go();}
+function riskBullet(level, html){
+  var cls = level==='high'?'r-high':level==='med'?'r-med':'r-low';
+  return '<li class="'+cls+'">'+html+'</li>';
+}
+
+var RISKS = {
+  all: [
+    riskBullet('high','<b>Heimdall Power</b> tracking to 75.3m vs 120m FY26 budget (63% attainment) — revenue 10.1m below YTD pace, driven by a slow Q2 sales start.'),
+    riskBullet('high','<b>Alva Industries</b> cash 13.4m at April end — 17.5m below budget. Runway July 2026. DnB 8m credit facility approved April 14 but equity round remains the critical dependency.'),
+    riskBullet('high','<b>Alva</b> gross margin collapsed to 31% in April (vs 55% budget) due to higher-than-expected scrap; YTD EBITDA -14.4m vs -11.2m budget — 3.2m worse than plan.'),
+    riskBullet('med','<b>Maritime Robotics</b> net cash flow was -66.8m for FY25 despite revenue beating budget by 25% — driven by 49m working-capital build; "delayed payments" risk flagged in the December report.'),
+    riskBullet('low','<b>Heimdall Power</b> gross margin (80.3%) and OPEX discipline (9% under budget YTD) are running ahead of plan, partially offsetting the revenue shortfall.')
+  ],
+  hp: [
+    riskBullet('high','Revenue 10.1m below YTD budget; FY forecast of 75.3m implies only 63% of the 120m full-year budget will be achieved.'),
+    riskBullet('med','Cash runway is March 2027 on current trajectory — contingent on the 82.9m capital raise expected in June 2026 to extend to March 2028.'),
+    riskBullet('med','Weighted pipeline of 107.4m sits 52.6m below budget; US pipeline (Dominion 28m, National Grid, NIE) still largely unconverted.'),
+    riskBullet('low','Gross margin 80.3% (+1.8pp vs budget) and OPEX 9% under budget YTD are genuine offsets to the top-line miss.')
+  ],
+  mr: [
+    riskBullet('med','Net cash flow -66.8m for FY25 despite a revenue beat — working capital (inventory + receivables) absorbed 49m+ of cash during the year.'),
+    riskBullet('med','"Delayed payments" explicitly flagged as a risk in the December 2025 report cash-flow commentary.'),
+    riskBullet('low','Gross margin 60.7% came in 4.9pp below the 65.6% budget, though operating result (2.3m) still beat budget.'),
+    riskBullet('low','Revenue beat budget by 25% (258.8m vs 206.7m) with order backlog up to 79.2m at year-end — strongest commercial quarter of the year in December.')
+  ],
+  alva: [
+    riskBullet('high','Cash 13.4m at April end — 17.5m below budget (30.9m budgeted). Runway July 2026 without new equity. DnB 8m credit facility approved April 14 is not included in the runway calculation.'),
+    riskBullet('high','Gross margin 31% in April vs 55% budget — driven by higher-than-expected scrap. YTD EBITDA -14.4m vs -11.2m budget, 3.2m worse than plan.'),
+    riskBullet('med','YTD revenue 10.5m vs 14.1m budget (-3.6m). Commercial orders at 31% of FY target (54 of 175) with CEUs at 33% of 120 target — pace insufficient to close the gap.'),
+    riskBullet('low','April product revenue actually 0.3m above budget (2.4m vs 2.1m) — the delivery volume issue is less the problem than the scrap rate hitting margin.')
+  ]
+};
+
+function renderExecSummary(){
+  var el = document.getElementById('exec-summary');
+  if(!el) return;
+  var items = RISKS[CO] || RISKS.all;
+  var scopeLabel = CO==='all' ? 'Portfolio-wide' : DATA[CO].name;
+  el.innerHTML = '<div class="exec"><div class="exec-h"><span aria-hidden="true">&#9888;</span>Exec summary — key risks &amp; watch items ('+scopeLabel+')</div><ul>'+items.join('')+'</ul></div>';
+}
+
+function go(){renderExecSummary();var el=document.getElementById('mc');el.innerHTML='';if(V==='ov')rOv(el);else if(V==='mo')rMo(el);else if(V==='q')rQ(el);else if(V==='yr')rYr(el);}
+
+function rOv(el){
+  if(CO==='all'){
+    var hp=DATA.hp.kpis, mr=DATA.mr.kpis, al=DATA.alva.kpis;
+
+    // Full-year budget attainment — same basis for every company: actual-or-latest-forecast vs full-year budget
+    var hpPct = (hp.revFYForecast/hp.revFYBudget*100);
+    var mrPct = (mr.revFY/mr.revFYBudget*100); // MR report is year-end, so actual IS the full year
+    var alPct = (al.fy26RevForecast/al.fy26RevBudget*100);
+
+    el.innerHTML=
+      bn('w','&#9888;','Periods differ: HP = YTD May 2026 (reporting against FY26 budget) · MR = full-year 2025 actual · Alva = Q1 2026 (reporting against FY26 budget). Click a company tab for full drill-down.')+
+      '<div class="sec-head">Full-year revenue budget attainment — FY 2026 (FY 2025 for MR, already closed)</div>'+
+      '<div class="card">'+
+        '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span><strong>Heimdall Power</strong> — FY26 forecast 75.3m vs 120.0m budget</span><span class="'+(hpPct>=100?'pos':'neg')+'">'+hpPct.toFixed(0)+'%</span></div>'+pbarBare(hp.revFYForecast,hp.revFYBudget,'#185FA5')+'<div class="note">YTD actual 21.8m through May; remainder is forecast, not yet realized.</div></div>'+
+        '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span><strong>Maritime Robotics</strong> — FY25 actual 258.8m vs 206.7m budget (year closed)</span><span class="pos">'+mrPct.toFixed(0)+'%</span></div>'+pbarBare(100,100,'#1D9E75')+'</div>'+
+        '<div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span><strong>Alva Industries</strong> — FY26 forecast 49.8m vs 55.0m budget</span><span class="'+(alPct>=100?'pos':'neg')+'">'+alPct.toFixed(0)+'%</span></div>'+pbarBare(al.fy26RevForecast,al.fy26RevBudget,'#D85A30')+'<div class="note">YTD actual 10.5m (Jan-Apr); remainder is forecast. Cash 13.4m; runway July 2026 without new equity. DnB 8m facility approved Apr 14.</div></div>'+
+      '</div>'+
+      '<div class="g3">'+
+        '<div class="kpi" style="padding:12px 14px"><div class="kl">HP — latest YTD vs pacing</div><div class="kv" style="font-size:17px">21.8m <span style="font-size:12px;font-weight:400;color:#8FA3C7">/ 31.9m</span></div><div class="kd dn">-10.1m vs YTD pace</div></div>'+
+        '<div class="kpi" style="padding:12px 14px"><div class="kl">MR — FY25 final vs budget</div><div class="kv" style="font-size:17px">258.8m <span style="font-size:12px;font-weight:400;color:#8FA3C7">/ 206.7m</span></div><div class="kd up">+52.1m (+25%)</div></div>'+
+        '<div class="kpi" style="padding:12px 14px"><div class="kl">Alva — YTD Apr actual vs YTD budget</div><div class="kv" style="font-size:17px">10.5m <span style="font-size:12px;font-weight:400;color:#8FA3C7">/ 14.1m</span></div><div class="kd dn">-3.6m vs YTD budget</div></div>'+
+      '</div>'+
+      '<div class="sec-head">Portfolio snapshot — key metrics by company</div>'+
+      '<div class="card">'+
+        '<div style="overflow-x:auto"><table><thead><tr><th>Company</th><th>Period</th><th>Revenue (period)</th><th>vs budget (period)</th><th>GP%</th><th>Op. result</th><th>Cash</th><th>Headcount</th><th>Rev / FTE</th></tr></thead><tbody>'+
+          '<tr><td><strong>Heimdall Power</strong></td><td>YTD May 26</td><td>21.8m</td><td class="neg">-10.1m vs 31.9m</td><td class="pos">80.3%</td><td class="neg">-46.5m</td><td>63.1m</td><td>77</td><td>283k (YTD)<br><span style="color:#8FA3C7;font-size:10px">978k FY FC basis</span></td></tr>'+
+          '<tr><td><strong>Maritime Robotics</strong></td><td>FY 2025 (final)</td><td>258.8m</td><td class="pos">+52.1m vs 206.7m</td><td>60.7%</td><td class="pos">2.3m</td><td>−0.2m</td><td>128</td><td>2.02m</td></tr>'+
+          '<tr><td><strong>Alva Industries</strong></td><td>YTD Apr 2026</td><td>10.5m</td><td class="neg">-3.6m vs 14.1m budget</td><td class="neg">42%</td><td class="neg">-14.4m</td><td>13.4m</td><td>—</td><td><span style="color:#7187AA;font-style:italic">not reported</span></td></tr>'+
+        '</tbody></table></div>'+
+        '<div class="note">"vs budget (period)" compares each company\'s actual to the budget for that same reporting period — a 5-month YTD pace for HP, a closed full year for MR, and a single quarter for Alva. See the full-year attainment bars above for a consistent annual view.</div>'+
+      '</div>'+
+      '<div class="g3">'+
+        '<div class="card"><div class="ct2">Revenue — latest period (NOKm)</div>'+
+          '<div class="leg"><span><span class="ld" style="background:#185FA5"></span>HP</span><span><span class="ld" style="background:#1D9E75"></span>MR</span><span><span class="ld" style="background:#D85A30"></span>Alva</span></div>'+
+          '<div style="position:relative;height:175px"><canvas id="c-all-rev"></canvas></div></div>'+
+        '<div class="card"><div class="ct2">EBITDA / operating result — latest period (NOKm)</div>'+
+          '<div class="leg"><span><span class="ld" style="background:#185FA5"></span>HP</span><span><span class="ld" style="background:#1D9E75"></span>MR</span><span><span class="ld" style="background:#D85A30"></span>Alva</span></div>'+
+          '<div style="position:relative;height:175px"><canvas id="c-all-ebi"></canvas></div>'+
+          '<div class="note">MR figure is "Driftsresultat" (operating result before net finance).</div></div>'+
+        '<div class="card"><div class="ct2">Revenue per FTE — annualised basis (NOKm)</div>'+
+          '<div style="position:relative;height:175px"><canvas id="c-all-revfte"></canvas></div>'+
+          '<div class="note">HP: FY26 forecast ÷ 77 FTEs · MR: FY25 actual ÷ 128 FTEs · Alva: headcount not reported in Q1 2026 report.</div></div>'+
+      '</div>';
+    setTimeout(function(){
+      mc2('c-all-rev',{type:'bar',data:{labels:['HP YTD May','MR FY 25','Alva Q1 26'],datasets:[{data:[21.8,258.8,6.53],backgroundColor:['#185FA5','#1D9E75','#D85A30']}]},options:bo()});
+      mc2('c-all-ebi',{type:'bar',data:{labels:['HP YTD','MR FY25','Alva Q1'],datasets:[{data:[-46.5,2.33,-10.97],backgroundColor:['rgba(24,95,165,.75)','rgba(29,158,117,.75)','rgba(216,90,48,.75)']}]},options:bo()});
+      mc2('c-all-revfte',{type:'bar',
+        data:{
+          labels:['HP (FY FC)','MR (FY25)'],
+          datasets:[{
+            data:[
+              parseFloat((DATA.hp.kpis.revFYForecast/DATA.hp.kpis.fte).toFixed(2)),
+              parseFloat((DATA.mr.kpis.revFY/DATA.mr.kpis.headcount).toFixed(2))
+            ],
+            backgroundColor:['#185FA5','#1D9E75']
+          }]
+        },
+        options:{
+          responsive:true,maintainAspectRatio:false,
+          plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.raw.toFixed(2)+'m per FTE';}}}},
+          scales:{x:{ticks:TK},y:{ticks:{...TK,callback:function(v){return v+'m'}}}}
+        }
+      });
+    },50);
+
+  } else if(CO==='hp'){
+    var d=DATA.hp, k=d.kpis;
+    el.innerHTML=
+      bn('e','&#9888;','Revenue 10.1m below YTD budget. FY forecast 75.3m = 63% of 120m budget. Capital raise 82.9m expected June 26 → extends runway March 27 to March 28.')+
+      '<div class="sec-head">Heimdall Power — '+d.period+'</div>'+
+      '<div class="kg">'+
+        kp('Rev YTD (May)','21.8m','Budget YTD 31.9m · -10.1m','dn')+
+        kp('FY rev forecast','75.3m','63% of 120m budget','dn')+
+        kp('SW rev YTD','8.4m','vs 10.6m budget YTD','dn')+
+        kp('HW rev YTD','13.4m','vs 21.3m budget YTD','dn')+
+        kp('Gross margin','80.3%','+1.8pp vs 78.5% budget','up')+
+        kp('OPEX YTD','64.0m','-6.0m vs 70m budget (−9%)','up')+
+        kp('EBITDA YTD','-46.5m','vs -45.0m budget','dn')+
+        kp('Cash balance','63.1m','146m incl. 82.9m capital raise','neu')+
+        kp('Monthly burn','6.9m','9.1 months remaining','neu')+
+        kp('Cash runway','March 27','March 28 post raise','neu')+
+      '</div>'+
+      '<div class="kg">'+
+        kp('Neurons live','1,319','+40 in May · v3: 1,078 · v4: 241','up')+
+        kp('ARR (current)','22m','Forward-looking: 27m','up')+
+        kp('MRR (May 26)','1.8m','1.6m gap to Dec budget 4m','dn')+
+        kp('Net retention','110.9%','Churn: 2.4%','up')+
+        kp('SW customers','43 paying','7 in negotiation · 1 lost YTD','neu')+
+        kp('TCV won YTD','35.4m','-1.9m vs 37.3m budget','dn')+
+        kp('Pipeline (weighted)','107.4m','-52.6m vs budget','dn')+
+        kp('FTEs','77','-7 vs YE26 budget 84','neu')+
+        kp('Rev / FTE (YTD)','283k','21.8m ÷ 77 FTEs · May 26','neu')+
+        kp('Rev / FTE (FY FC)','978k','75.3m forecast ÷ 77 FTEs','neu')+
+      '</div>'+
+      '<div class="g2">'+
+        '<div class="card"><div class="ct2">HW vs SW revenue — monthly YTD 2026 (NOKm) '+estTag()+'</div>'+
+          '<div class="leg"><span><span class="ld" style="background:#185FA5"></span>SW</span><span><span class="ld" style="background:#85B7EB"></span>HW</span></div>'+
+          '<div style="position:relative;height:180px"><canvas id="c-hp-hwsw"></canvas></div>'+
+          '<div class="note">Monthly split is modeled from YTD totals (8.4m SW / 13.4m HW) — report does not publish discrete monthly HW/SW figures.</div></div>'+
+        '<div class="card"><div class="ct2">Gross margin 12m rolling — Jan 25 → May 26 (%)</div>'+
+          '<div style="position:relative;height:180px"><canvas id="c-hp-gm"></canvas></div></div>'+
+      '</div>'+
+      '<div class="g2">'+
+        '<div class="card"><div class="ct2">Neurons deployed — v3 + v4 cumulative</div>'+
+          '<div class="leg"><span><span class="ld" style="background:#185FA5"></span>v3</span><span><span class="ld" style="background:#85B7EB"></span>v4</span></div>'+
+          '<div style="position:relative;height:180px"><canvas id="c-hp-neurons"></canvas></div></div>'+
+        '<div class="card"><div class="ct2">ARR build — May 2026 (NOKm)</div>'+
+          '<div class="leg"><span><span class="ld" style="background:#185FA5"></span>Europe</span><span><span class="ld" style="background:#A32D2D"></span>US</span></div>'+
+          '<div style="position:relative;height:180px"><canvas id="c-hp-arr"></canvas></div></div>'+
+      '</div>'+
+      '<div class="g3">'+
+        '<div class="card"><div class="ct2">OPEX — budget vs actual YTD (NOKm)</div>'+
+          '<div style="position:relative;height:180px"><canvas id="c-hp-opex"></canvas></div></div>'+
+        '<div class="card"><div class="ct2">FTEs by department — actual vs YE26 budget</div>'+
+          '<div style="position:relative;height:180px"><canvas id="c-hp-fte"></canvas></div></div>'+
+        '<div class="card"><div class="ct2">Revenue per FTE (NOKm)</div>'+
+          '<div style="position:relative;height:180px"><canvas id="c-hp-revfte"></canvas></div>'+
+          '<div class="note">YTD basis: 21.8m ÷ 77 FTEs. FY forecast basis: 75.3m ÷ 77 FTEs.</div></div>'+
+      '</div>'+
+      '<div class="card"><div class="ct2">Key pipeline deals — May 2026</div>'+
+        '<div style="overflow-x:auto"><table><thead><tr><th>Customer</th><th>Stage</th><th>Type</th><th>TCV</th><th>In-yr rev</th><th>Neurons</th><th>Close</th></tr></thead><tbody>'+
+          d.deals.map(function(x){return '<tr><td>'+x.customer+'</td><td>'+x.stage+'</td><td>'+x.type+'</td><td>'+x.tcv+'m</td><td>'+x.inYear+'m</td><td>'+x.neurons+'</td><td>'+x.close+'</td></tr>';}).join('')+
+          '<tr><td style="font-weight:600">Total</td><td></td><td></td><td>'+d.deals.reduce(function(a,x){return a+x.tcv},0)+'m</td><td>'+d.deals.reduce(function(a,x){return a+x.inYear},0)+'m</td><td>'+d.deals.reduce(function(a,x){return a+x.neurons},0)+'</td><td></td></tr>'+
+        '</tbody></table></div></div>';
+    setTimeout(function(){
+      mc2('c-hp-hwsw',{type:'bar',data:{labels:d.monthly.labels,datasets:[
+        {label:'SW',data:d.monthly.sw,backgroundColor:'#185FA5'},
+        {label:'HW',data:d.monthly.hw,backgroundColor:'#85B7EB'}
+      ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,ticks:TK},y:{stacked:true,ticks:{...TK,callback:function(v){return v+'m'}}}}}});
+      mc2('c-hp-gm',{type:'line',data:{labels:d.gmRolling.labels,datasets:[{data:d.gmRolling.data,borderColor:'#185FA5',backgroundColor:'rgba(24,95,165,.07)',tension:.3,fill:true,borderWidth:2,pointRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{...TK,maxRotation:45,autoSkip:true}},y:{min:65,max:85,ticks:{...TK,callback:function(v){return v+'%'}}}}}});
+      mc2('c-hp-neurons',{type:'bar',data:{labels:d.neuronsTrend.labels,datasets:[
+        {label:'v3',data:d.neuronsTrend.v3,backgroundColor:'#185FA5'},
+        {label:'v4',data:d.neuronsTrend.v4,backgroundColor:'#85B7EB'}
+      ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,ticks:TK},y:{stacked:true,ticks:TK}}}});
+      mc2('c-hp-arr',{type:'bar',data:{labels:d.arrWaterfall.labels,datasets:[
+        {label:'Europe',data:d.arrWaterfall.eu,backgroundColor:'#185FA5'},
+        {label:'US',data:d.arrWaterfall.us,backgroundColor:'#A32D2D'}
+      ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,ticks:{...TK,maxRotation:35}},y:{stacked:true,ticks:{...TK,callback:function(v){return v+'m'}}}}}});
+      mc2('c-hp-opex',{type:'bar',data:{labels:d.opexBreakdown.labels,datasets:[
+        {label:'Budget',data:d.opexBreakdown.budget,backgroundColor:'rgba(211,209,199,.7)'},
+        {label:'Actual',data:d.opexBreakdown.actual,backgroundColor:'#185FA5'}
+      ]},options:bo()});
+      mc2('c-hp-fte',{type:'bar',data:{labels:d.fteByDept.labels,datasets:[
+        {label:'Budget YE26',data:d.fteByDept.budget,backgroundColor:'rgba(91,159,224,.35)'},
+        {label:'Actual',data:d.fteByDept.actual,backgroundColor:'#185FA5'}
+      ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:TK},y:{ticks:TK}}}});
+      var hpRevYTD = parseFloat((k.revYTD/k.fte).toFixed(2));
+      var hpRevFYFC = parseFloat((k.revFYForecast/k.fte).toFixed(2));
+      var hpRevFYBud = parseFloat((k.revFYBudget/k.fte).toFixed(2));
+      mc2('c-hp-revfte',{type:'bar',
+        data:{labels:['YTD actual\n(annualised)','FY forecast\nbasis','FY budget\nbasis'],
+          datasets:[{data:[hpRevYTD,hpRevFYFC,hpRevFYBud],backgroundColor:['rgba(24,95,165,.5)','#185FA5','rgba(91,159,224,.35)']}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.raw.toFixed(2)+'m per FTE';}}}},
+          scales:{x:{ticks:{...TK,maxRotation:0}},y:{ticks:{...TK,callback:function(v){return v+'m'}}}}}
+      });
+    },50);
+
+  } else if(CO==='mr'){
+    var d=DATA.mr, k=d.kpis;
+    el.innerHTML=
+      bn('g','&#10003;','FY25 revenue beat budget by 52.1m (+25%). Operating result positive at 2.3m. Net cash flow -66.8m for the year, driven by working capital build, but cash from operations in December alone was +3.9m.')+
+      '<div class="sec-head">Maritime Robotics — '+d.period+'</div>'+
+      '<div class="kg">'+
+        kp('Revenue FY 25','258.8m','+52.1m vs 206.7m budget (+25%)','up')+
+        kp('Revenue Dec 25','52.4m','Highest month of the year','up')+
+        kp('Gross profit FY25','157.1m','vs 135.6m budget','up')+
+        kp('Gross margin FY25','60.7%','vs 65.6% budget','dn')+
+        kp('Operating result FY25','2.3m','vs -0.1m budget','up')+
+        kp('Net profit FY25','1.5m','0.6% margin','up')+
+        kp('Profit before tax Dec','14.7m','Strong December close','up')+
+        kp('Net cash flow FY25','-66.8m','Cash from ops Dec: +3.9m','dn')+
+        kp('Order intake FY25','234m','vs 228m budget','up')+
+        kp('Order backlog (Dec)','79.2m','+27.4m intake in December','up')+
+        kp('Headcount (Dec)','128','vs 121 start of period','up')+
+        kp('Rev / FTE (FY25)','2.02m','258.8m ÷ 128 FTEs','up')+
+        kp('New hires FY25','129','vs 99 budget','up')+
+      '</div>'+
+      '<div class="g2">'+
+        '<div class="card"><div class="ct2">Revenue by platform — FY 2025 actual (NOKm)</div>'+
+          '<div style="position:relative;height:185px"><canvas id="c-mr-seg"></canvas></div></div>'+
+        '<div class="card"><div class="ct2">Order backlog by product — Dec 2025 (NOKm)</div>'+
+          '<div style="position:relative;height:185px"><canvas id="c-mr-backlog"></canvas></div></div>'+
+      '</div>'+
+      '<div class="g2">'+
+        '<div class="card"><div class="ct2">Revenue by quarter and platform — FY 2025 (NOKm)</div>'+
+          '<div class="leg"><span><span class="ld" style="background:#1D9E75"></span>Otter</span><span><span class="ld" style="background:#5DCAA5"></span>Otter X</span><span><span class="ld" style="background:#0F6E56"></span>Mariner</span><span><span class="ld" style="background:#9FE1CB"></span>Mariner X</span><span><span class="ld" style="background:#3D8B6B"></span>ANS</span><span><span class="ld" style="background:#C7E8DA"></span>S&AM</span></div>'+
+          '<div style="position:relative;height:200px"><canvas id="c-mr-qprod"></canvas></div></div>'+
+        '<div class="card"><div class="ct2">Order backlog trend — monthly 2025 (NOKm)</div>'+
+          '<div style="position:relative;height:200px"><canvas id="c-mr-backlogtrend"></canvas></div></div>'+
+      '</div>'+
+      '<div class="g3">'+
+        '<div class="card"><div class="ct2">Pipeline by product — total vs weighted (EURk)</div>'+
+          '<div class="leg"><span><span class="ld" style="background:#1D9E75"></span>Total pipeline</span><span><span class="ld" style="background:#9FE1CB"></span>Weighted</span></div>'+
+          '<div style="position:relative;height:185px"><canvas id="c-mr-pipeline"></canvas></div></div>'+
+        '<div class="card"><div class="ct2">Headcount by department — Dec 2025</div>'+
+          '<div style="position:relative;height:185px"><canvas id="c-mr-hc"></canvas></div></div>'+
+        '<div class="card"><div class="ct2">Revenue per FTE — FY25 (NOKm)</div>'+
+          '<div style="position:relative;height:185px"><canvas id="c-mr-revfte"></canvas></div>'+
+          '<div class="note">258.8m ÷ 128 FTEs = 2.02m per FTE. 2026 budget basis: 343.9m ÷ ~128 FTEs = ~2.69m.</div></div>'+
+      '</div>'+
+      '<div class="g2">'+
+        '<div class="card"><div class="ct2">Orders won — December 2025</div>'+
+          '<ul style="font-size:12px;padding-left:1.1rem;line-height:1.6">'+d.ordersWonDec.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>'+
+        '<div class="card"><div class="ct2">Risks flagged</div>'+
+          '<ul style="font-size:12px;padding-left:1.1rem;line-height:1.6;color:#8A2A12">'+d.risks.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'+
+          '<div class="note">From Dec 2025 cash-flow risk notes.</div></div>'+
+      '</div>'+
+      '<div class="card"><div class="ct2">Balance sheet — YTD 12.2025 (NOKk)</div>'+
+        '<div style="overflow-x:auto"><table><thead><tr><th>Item</th><th>31.12.24</th><th>Change 2025</th><th>YTD 12.2025</th></tr></thead><tbody>'+
+          '<tr><td>Cash / bank</td><td>66,642</td><td class="neg">-66,825</td><td>-183</td></tr>'+
+          '<tr><td>Receivables</td><td>45,676</td><td class="pos">+48,600</td><td>94,277</td></tr>'+
+          '<tr><td>Inventory</td><td>11,054</td><td class="pos">+32,662</td><td>43,716</td></tr>'+
+          '<tr><td style="font-weight:600">Total assets</td><td>210,841</td><td>+47,176</td><td>258,018</td></tr>'+
+          '<tr><td>Equity</td><td>158,985</td><td>+727</td><td>159,712</td></tr>'+
+          '<tr><td>Accounts payable</td><td>11,859</td><td>+28,697</td><td>40,556</td></tr>'+
+          '<tr><td style="font-weight:600">Total liabilities</td><td>51,857</td><td>+46,449</td><td>98,306</td></tr>'+
+        '</tbody></table></div></div>';
+    setTimeout(function(){
+      mc2('c-mr-seg',{type:'doughnut',data:{labels:d.productSegments.labels,datasets:[{data:d.productSegments.values,backgroundColor:['#1D9E75','#5DCAA5','#0F6E56','#9FE1CB','#3D8B6B','#C7E8DA','#D3D1C7','#EAE8E1'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.label+': '+c.raw.toFixed(1)+'m';}}}}}});
+      mc2('c-mr-backlog',{type:'bar',data:{labels:d.backlogByProduct.labels,datasets:[{data:d.backlogByProduct.values,backgroundColor:'#1D9E75'}]},options:bo()});
+      mc2('c-mr-qprod',{type:'bar',data:{labels:d.quarterlyByProduct.labels,datasets:[
+        {label:'Otter',data:d.quarterlyByProduct.otter,backgroundColor:'#1D9E75'},
+        {label:'Otter X',data:d.quarterlyByProduct.otterX,backgroundColor:'#5DCAA5'},
+        {label:'Mariner',data:d.quarterlyByProduct.mariner,backgroundColor:'#0F6E56'},
+        {label:'Mariner X',data:d.quarterlyByProduct.marinerX,backgroundColor:'#9FE1CB'},
+        {label:'ANS',data:d.quarterlyByProduct.ans,backgroundColor:'#3D8B6B'},
+        {label:'S&AM',data:d.quarterlyByProduct.sam,backgroundColor:'#C7E8DA'}
+      ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,ticks:TK},y:{stacked:true,ticks:{...TK,callback:function(v){return v+'m'}}}}}});
+      mc2('c-mr-backlogtrend',{type:'line',data:{labels:d.backlogTrend.labels,datasets:[{data:d.backlogTrend.values,borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,.08)',tension:.3,fill:true,borderWidth:2,pointRadius:2}]},options:bo()});
+      mc2('c-mr-pipeline',{type:'bar',data:{labels:d.pipelineByProduct.labels,datasets:[
+        {label:'Total',data:d.pipelineByProduct.total,backgroundColor:'rgba(29,158,117,.35)'},
+        {label:'Weighted',data:d.pipelineByProduct.weighted,backgroundColor:'#1D9E75'}
+      ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:TK},y:{ticks:{...TK,callback:function(v){return v+'k'}}}}}});
+      mc2('c-mr-hc',{type:'bar',data:{labels:d.headcountByDept.labels,datasets:[{data:d.headcountByDept.dec,backgroundColor:'#1D9E75'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:TK},y:{ticks:TK}}}});
+      var mrRevFY25 = parseFloat((k.revFY/k.headcount).toFixed(2));
+      var mrRevFY26B = parseFloat((DATA.mr.yearly.rev[4]/k.headcount).toFixed(2)); // 2026 budget ÷ same headcount
+      mc2('c-mr-revfte',{type:'bar',
+        data:{labels:['FY25 actual','FY26 budget\nbasis'],
+          datasets:[{data:[mrRevFY25,mrRevFY26B],backgroundColor:['#1D9E75','rgba(79,203,160,.4)']}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.raw.toFixed(2)+'m per FTE';}}}},
+          scales:{x:{ticks:{...TK,maxRotation:0}},y:{ticks:{...TK,callback:function(v){return v+'m'}}}}}
+      });
+    },50);
+
+  } else if(CO==='alva'){
+    var d=DATA.alva, k=d.kpis;
+    el.innerHTML=
+      bn('e','&#9888;','CRITICAL: Cash 13.4m at April end vs 30.9m budget — 17.5m below budget. Runway July 2026 without new equity. DnB 8m credit facility approved April 14 (not included in runway calc). Gross margin hit by scrap: 31% in April vs 55% budget.')+
+      '<div class="sec-head">Alva Industries — '+d.period+'</div>'+
+      '<div class="kg">'+
+        kp('Revenue YTD (Apr)','10.5m','-3.6m vs 14.1m YTD budget','dn')+
+        kp('Revenue Apr 26','4.0m','+0.3m vs 3.7m budget','up')+
+        kp('Product revenue YTD','5.1m','-1.1m vs 6.2m budget','dn')+
+        kp('Other revenue YTD','5.4m','-2.5m vs 7.9m budget','dn')+
+        kp('Gross margin (Apr)','31%','vs 55% budget — high scrap','dn')+
+        kp('Gross margin (YTD)','42%','vs 58% budget','dn')+
+        kp('EBITDA Apr 26','-3.5m','-0.3m vs -3.1m budget','dn')+
+        kp('EBITDA YTD','-14.4m','-3.2m vs -11.2m budget','dn')+
+        kp('Cash (Apr end)','13.4m','vs 30.9m budget (−17.5m)','dn')+
+        kp('Cash runway','July 2026','DnB 8m facility approved Apr 14','dn')+
+        kp('CEUs YTD 2026','39','33% of 120 target','dn')+
+        kp('Pre-series YTD','13','29% of 45 target','dn')+
+        kp('FPO orders YTD','2','20% of 10 target','neu')+
+        kp('Total orders YTD','54','31% of 175 FY target','dn')+
+        kp('FY26 rev forecast','49.8m','vs 55m budget (-9.5%)','dn')+
+        kp('Rev / FTE','n/a','Headcount not reported','neu')+
+      '</div>'+
+      '<div class="g2">'+
+        '<div class="card"><div class="ct2">Quarterly revenue + GP% — Q4 24 to Q1 26</div>'+
+          '<div class="leg"><span><span class="ld" style="background:#D85A30"></span>Revenue</span><span><span class="ld" style="background:#1D9E75"></span>GP%</span></div>'+
+          '<div style="position:relative;height:185px"><canvas id="c-alva-qrev"></canvas></div></div>'+
+        '<div class="card"><div class="ct2">CEU / Pre-series / FPO orders by quarter</div>'+
+          '<div class="leg"><span><span class="ld" style="background:#D85A30"></span>CEU</span><span><span class="ld" style="background:#F0997B"></span>Pre-series</span><span><span class="ld" style="background:#FAECE7"></span>FPO</span></div>'+
+          '<div style="position:relative;height:185px"><canvas id="c-alva-orders"></canvas></div></div>'+
+      '</div>'+
+      '<div class="g2">'+
+        '<div class="card"><div class="ct2">CEU segments — cumulative to Q1 2026</div>'+
+          '<div style="position:relative;height:185px"><canvas id="c-alva-seg"></canvas></div></div>'+
+        '<div class="card"><div class="ct2">Weighted commercial funnel by year (EURm)</div>'+
+          '<div style="position:relative;height:185px"><canvas id="c-alva-funnel"></canvas></div></div>'+
+      '</div>'+
+      '<div class="card"><div class="ct2">2026 monthly/quarterly P&L — actual + forecast (NOKm)</div>'+
+        '<div style="overflow-x:auto"><table><thead><tr><th>Item</th><th>Q1 26 A</th><th>Apr 26 A</th><th>YTD Apr A</th><th>YTD Apr Bud</th><th>Q2 26 F</th><th>Q3 26 F</th><th>Q4 26 F</th></tr></thead><tbody>'+
+          '<tr><td>Product revenue</td><td>2.73</td><td>2.42</td><td>5.15</td><td>6.21</td><td>7.63</td><td>8.62</td><td>13.26</td></tr>'+
+          '<tr><td>Other revenue</td><td>3.79</td><td>1.59</td><td>5.39</td><td>7.91</td><td>3.50</td><td>5.27</td><td>5.00</td></tr>'+
+          '<tr><td style="font-weight:600">Total revenue</td><td>6.53</td><td>4.01</td><td>10.54</td><td>14.12</td><td>11.12</td><td>13.89</td><td>18.26</td></tr>'+
+          '<tr><td>GP% (products)</td><td>51%</td><td class="neg">31%</td><td class="neg">42%</td><td>58%</td><td>50%</td><td>51%</td><td>60%</td></tr>'+
+          '<tr><td>Personnel</td><td>15.17</td><td>5.58</td><td>20.75</td><td>21.44</td><td>15.08</td><td>22.71</td><td>23.97</td></tr>'+
+          '<tr><td>OPEX</td><td>5.55</td><td>2.17</td><td>7.72</td><td>7.18</td><td>6.06</td><td>5.67</td><td>5.63</td></tr>'+
+          '<tr><td style="font-weight:600">EBITDA</td><td class="neg">-10.97</td><td class="neg">-3.47</td><td class="neg">-14.44</td><td class="neg">-11.21</td><td class="neg">-8.55</td><td class="neg">-12.49</td><td class="neg">-8.26</td></tr>'+
+        '</tbody></table></div></div>';
+    setTimeout(function(){
+      mc2('c-alva-qrev',{type:'bar',data:{labels:d.quarterly.labels,datasets:[
+        {type:'bar',label:'Revenue',data:d.quarterly.rev,backgroundColor:'rgba(216,90,48,.7)',yAxisID:'y'},
+        {type:'line',label:'GP%',data:d.quarterly.gm,borderColor:'#1D9E75',backgroundColor:'transparent',yAxisID:'y2',tension:.2,borderWidth:2,pointRadius:4}
+      ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:TK},y:{ticks:{...TK,callback:function(v){return v+'m'}}},y2:{position:'right',min:0,max:100,ticks:{...TK,callback:function(v){return v+'%'}},grid:{drawOnChartArea:false}}}}});
+      mc2('c-alva-orders',{type:'bar',data:{labels:d.quarterly.labels,datasets:[
+        {label:'CEU',data:d.quarterly.ceu,backgroundColor:'#D85A30'},
+        {label:'Pre-series',data:d.quarterly.preSeries,backgroundColor:'#F0997B'},
+        {label:'FPO',data:d.quarterly.fpo,backgroundColor:'#FAECE7'}
+      ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,ticks:TK},y:{stacked:true,ticks:TK}}}});
+      mc2('c-alva-seg',{type:'bar',data:{labels:d.ceuSegments.labels,datasets:[{data:d.ceuSegments.values,backgroundColor:'#D85A30'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{...TK,maxRotation:45}},y:{ticks:TK}}}});
+      mc2('c-alva-funnel',{type:'bar',data:{labels:d.weightedFunnel.labels,datasets:[{data:d.weightedFunnel.values,backgroundColor:'#D85A30'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:TK},y:{ticks:{...TK,callback:function(v){return '€'+v+'m'}}}}}});
+    },50);
+  }
+}
+
+function rMo(el){
+  if(CO==='all'||CO==='hp'){
+    var dHp=DATA.hp;
+    el.innerHTML='<div class="card"><div class="ct2">Heimdall Power — HW vs SW revenue, monthly YTD 2026 (NOKm) '+estTag()+'</div>'+
+      '<div class="leg"><span><span class="ld" style="background:#185FA5"></span>SW</span><span><span class="ld" style="background:#85B7EB"></span>HW</span></div>'+
+      '<div style="position:relative;height:210px"><canvas id="c-mo-hp"></canvas></div>'+
+      '<div class="note">Modeled monthly split from YTD totals — report publishes only the YTD aggregate.</div></div>'+
+      '<div class="card"><div class="ct2">HP — monthly delta table</div><div style="overflow-x:auto"><table id="t-mo-hp"></table></div></div>';
+    setTimeout(function(){
+      mc2('c-mo-hp',{type:'bar',data:{labels:dHp.monthly.labels,datasets:[
+        {label:'SW',data:dHp.monthly.sw,backgroundColor:'#185FA5',stack:'rev'},
+        {label:'HW',data:dHp.monthly.hw,backgroundColor:'#85B7EB',stack:'rev'}
+      ]},options:bo()});
+      var rows='<thead><tr><th>Month</th><th>SW</th><th>HW</th><th>Total</th><th>Δ MoM</th><th>OPEX</th></tr></thead><tbody>';
+      dHp.monthly.labels.forEach(function(mo,i){
+        var tot=dHp.monthly.sw[i]+dHp.monthly.hw[i];var prev=i>0?(dHp.monthly.sw[i-1]+dHp.monthly.hw[i-1]):null;var dl=prev?tot-prev:null;
+        rows+='<tr><td>'+mo+'</td><td>'+dHp.monthly.sw[i].toFixed(2)+'m</td><td>'+dHp.monthly.hw[i].toFixed(2)+'m</td><td>'+tot.toFixed(2)+'m</td><td>'+(dl!==null?'<span class="'+(dl>=0?'pos':'neg')+'">'+(dl>=0?'+':'')+dl.toFixed(2)+'m</span>':'—')+'</td><td>'+dHp.monthly.opex[i].toFixed(1)+'m</td></tr>';
+      });
+      document.getElementById('t-mo-hp').innerHTML=rows+'</tbody>';
+    },50);
+  }
+  if(CO==='all'||CO==='mr'){
+    var dMr=DATA.mr;
+    var prefix=CO==='all'?'<div style="height:.6rem"></div>':'';
+    el.innerHTML+=prefix+'<div class="card"><div class="ct2">Maritime Robotics — monthly revenue 2025: actual vs budget (NOKm)</div>'+
+      '<div class="leg"><span><span class="ld" style="background:#1D9E75"></span>Actual cumulative</span><span class="ldd" style="border-color:#888780"></span><span>Budget cumulative</span></div>'+
+      '<div style="position:relative;height:210px"><canvas id="c-mo-mr-cum"></canvas></div></div>'+
+      '<div class="g2">'+
+        '<div class="card"><div class="ct2">MR — discrete monthly revenue (NOKm)</div>'+
+          '<div style="position:relative;height:180px"><canvas id="c-mo-mr-disc"></canvas></div></div>'+
+        '<div class="card"><div class="ct2">MR — net cash by month (NOKm)</div>'+
+          '<div style="position:relative;height:180px"><canvas id="c-mo-mr-cash"></canvas></div></div>'+
+      '</div>'+
+      '<div class="card"><div class="ct2">MR — monthly delta table</div><div style="overflow-x:auto"><table id="t-mo-mr"></table></div></div>';
+    setTimeout(function(){
+      mc2('c-mo-mr-cum',{type:'line',data:{labels:dMr.monthly.labels,datasets:[
+        {label:'Actual',data:dMr.monthly.revActual,borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,.07)',tension:.3,fill:true,borderWidth:2,pointRadius:3},
+        {label:'Budget',data:dMr.monthly.revBudget,borderColor:'#888780',backgroundColor:'transparent',tension:.3,borderWidth:1.5,borderDash:[4,3],pointRadius:2}
+      ]},options:bo()});
+      mc2('c-mo-mr-disc',{type:'bar',data:{labels:dMr.monthly.labels,datasets:[{data:dMr.monthly.revMonthly,backgroundColor:'#1D9E75'}]},options:bo()});
+      mc2('c-mo-mr-cash',{type:'bar',data:{labels:dMr.monthly.labels,datasets:[{data:dMr.monthly.netCashMonthly,backgroundColor:dMr.monthly.netCashMonthly.map(function(v){return v<0?'rgba(198,40,40,.7)':'rgba(29,158,117,.7)';})}]},options:bo()});
+      var rows='<thead><tr><th>Month</th><th>Revenue (disc.)</th><th>Cumulative actual</th><th>Cumulative budget</th><th>Δ vs budget</th><th>Net cash</th></tr></thead><tbody>';
+      dMr.monthly.labels.forEach(function(mo,i){
+        var dl=dMr.monthly.revActual[i]-dMr.monthly.revBudget[i];
+        rows+='<tr><td>'+mo+'</td><td>'+dMr.monthly.revMonthly[i].toFixed(1)+'m</td><td>'+dMr.monthly.revActual[i].toFixed(1)+'m</td><td>'+dMr.monthly.revBudget[i].toFixed(1)+'m</td><td><span class="'+(dl>=0?'pos':'neg')+'">'+(dl>=0?'+':'')+dl.toFixed(1)+'m</span></td><td class="'+(dMr.monthly.netCashMonthly[i]>=0?'pos':'neg')+'">'+dMr.monthly.netCashMonthly[i]+'m</td></tr>';
+      });
+      document.getElementById('t-mo-mr').innerHTML=rows+'</tbody>';
+    },50);
+  }
+  if(CO==='all'){
+    var dAl2=DATA.alva;
+    el.innerHTML+='<div style="height:.6rem"></div><div class="card"><div class="ct2">Alva Industries — cash balance vs budget Jan–Apr 2026 (NOKm) · all figures directly from April 2026 report</div>'+
+      '<div class="leg"><span><span class="ld" style="background:#D85A30"></span>Actual cash</span><span class="ldd" style="border-color:#888780"></span><span>Budget cash</span></div>'+
+      '<div style="position:relative;height:175px"><canvas id="c-mo-alva-all-cash"></canvas></div></div>';
+    setTimeout(function(){
+      mc2('c-mo-alva-all-cash',{type:'line',data:{labels:dAl2.monthly.labels,datasets:[
+        {label:'Actual',data:dAl2.monthly.cashActual,borderColor:'#D85A30',backgroundColor:'rgba(216,90,48,.07)',tension:.3,fill:true,borderWidth:2.5,pointRadius:4},
+        {label:'Budget',data:dAl2.monthly.cashBudget,borderColor:'#888780',backgroundColor:'transparent',tension:.3,borderWidth:1.5,borderDash:[4,3],pointRadius:3}
+      ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:TK},y:{ticks:{...TK,callback:function(v){return v+'m'}}}}}});
+    },80);
+  }
+  if(CO==='alva'){
+    var dAl=DATA.alva;
+    el.innerHTML='<div class="card"><div class="ct2">Alva Industries — monthly revenue Jan–Apr 2026 (NOKm) <span class="pill pa">partial estimate</span></div>'+
+      '<div class="leg"><span><span class="ld" style="background:#D85A30"></span>Total revenue</span><span><span class="ld" style="background:#F0997B"></span>Product revenue</span></div>'+
+      '<div style="position:relative;height:200px"><canvas id="c-mo-alva-rev"></canvas></div>'+
+      '<div class="note">Apr total and product revenue are directly from the April 2026 report. Jan–Mar monthly split is estimated from Q1 aggregate totals — report does not break out individual months for Q1.</div></div>'+
+      '<div class="card"><div class="ct2">Alva — cash balance vs budget Jan–Apr 2026 (NOKk) — ALL DIRECT FROM SOURCE</div>'+
+      '<div style="position:relative;height:185px"><canvas id="c-mo-alva-cash"></canvas></div></div>'+
+      '<div class="card"><div class="ct2">Alva — monthly summary table</div>'+
+        '<div style="overflow-x:auto"><table><thead><tr><th>Month</th><th>Revenue (total)</th><th>Product rev</th><th>GP% (product)</th><th>EBITDA</th><th>Cash (actual)</th><th>Cash (budget)</th><th>Δ cash vs budget</th></tr></thead><tbody>'+
+          dAl.monthly.labels.map(function(mo,i){
+            var cashDelta=dAl.monthly.cashActual[i]-dAl.monthly.cashBudget[i];
+            return '<tr><td>'+mo+'</td><td>'+dAl.monthly.revActual[i].toFixed(2)+'m</td><td>'+dAl.monthly.productRev[i].toFixed(2)+'m</td><td>'+(dAl.monthly.gm[i]!==null?dAl.monthly.gm[i]+'%':'n/a')+'</td><td class="neg">'+dAl.monthly.ebitda[i].toFixed(2)+'m</td><td>'+dAl.monthly.cashActual[i].toFixed(1)+'m</td><td>'+dAl.monthly.cashBudget[i].toFixed(1)+'m</td><td class="neg">'+cashDelta.toFixed(1)+'m</td></tr>';
+          }).join('')+
+        '</tbody></table></div></div>';
+    setTimeout(function(){
+      mc2('c-mo-alva-rev',{type:'bar',data:{labels:dAl.monthly.labels,datasets:[
+        {label:'Total',data:dAl.monthly.revActual,backgroundColor:'#D85A30'},
+        {label:'Product',data:dAl.monthly.productRev,backgroundColor:'#F0997B'}
+      ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:TK},y:{ticks:{...TK,callback:function(v){return v+'m'}}}}}});
+      mc2('c-mo-alva-cash',{type:'line',data:{labels:dAl.monthly.labels,datasets:[
+        {label:'Actual cash',data:dAl.monthly.cashActual.map(function(v){return v*1000;}),borderColor:'#D85A30',backgroundColor:'rgba(216,90,48,.08)',tension:.3,fill:true,borderWidth:2.5,pointRadius:4},
+        {label:'Budget cash',data:dAl.monthly.cashBudget.map(function(v){return v*1000;}),borderColor:'#888780',backgroundColor:'transparent',tension:.3,borderWidth:1.5,borderDash:[4,3],pointRadius:3}
+      ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:TK},y:{ticks:{...TK,callback:function(v){return (v/1000).toFixed(0)+'m'}}}}}});
+    },50);
+  }
+}
+
+function rQ(el){
+  el.innerHTML='';
+  if(CO==='all'||CO==='hp'){
+    var hpQ=DATA.hp.quarterly;
+    el.innerHTML+='<div class="card"><div class="ct2">Heimdall Power — 2026 quarterly revenue '+estTag()+'</div>'+
+      '<div class="g2" style="margin:0">'+
+        '<div><div class="leg"><span><span class="ld" style="background:#185FA5"></span>Actual/FC</span><span><span class="ld" style="background:#D3D1C7"></span>Budget</span></div>'+
+        '<div style="position:relative;height:170px"><canvas id="c-q-hp-r"></canvas></div></div>'+
+        '<div><div class="leg"><span>EBITDA</span></div>'+
+        '<div style="position:relative;height:170px"><canvas id="c-q-hp-e"></canvas></div></div>'+
+      '</div><div class="note">Q2-Q4 are linear projections to the FY forecast — not company-provided quarterly splits.</div></div>';
+  }
+  if(CO==='all'||CO==='mr'){
+    el.innerHTML+='<div class="card"><div class="ct2">Maritime Robotics — FY2025 quarterly revenue by platform (NOKm)</div>'+
+      '<div class="leg"><span><span class="ld" style="background:#1D9E75"></span>Otter</span><span><span class="ld" style="background:#5DCAA5"></span>Otter X</span><span><span class="ld" style="background:#0F6E56"></span>Mariner</span><span><span class="ld" style="background:#9FE1CB"></span>Mariner X</span><span><span class="ld" style="background:#3D8B6B"></span>ANS</span><span><span class="ld" style="background:#C7E8DA"></span>S&AM</span></div>'+
+      '<div style="position:relative;height:220px"><canvas id="c-q-mr"></canvas></div></div>';
+  }
+  if(CO==='all'||CO==='alva'){
+    el.innerHTML+='<div class="card"><div class="ct2">Alva Industries — quarterly tracker (NOKm)</div>'+
+      '<div style="overflow-x:auto"><table><thead><tr><th>Quarter</th><th>Revenue</th><th>GP%</th><th>EBITDA</th><th>CEU</th><th>Pre-series</th><th>FPO</th></tr></thead><tbody>'+
+        DATA.alva.quarterly.labels.map(function(q,i){var qq=DATA.alva.quarterly;return '<tr><td>'+q+'</td><td>'+(qq.rev[i]!==null?qq.rev[i].toFixed(2)+'m':'—')+'</td><td>'+(qq.gm[i]!==null?qq.gm[i]+'%':'—')+'</td><td>'+(qq.ebitda[i]!==null?'<span class="neg">'+qq.ebitda[i].toFixed(2)+'m</span>':'—')+'</td><td>'+qq.ceu[i]+'</td><td>'+qq.preSeries[i]+'</td><td>'+qq.fpo[i]+'</td></tr>';}).join('')+
+      '</tbody></table></div></div>';
+  }
+  setTimeout(function(){
+    if(CO==='all'||CO==='hp'){
+      var hp=DATA.hp.quarterly;
+      mc2('c-q-hp-r',{type:'bar',data:{labels:hp.labels,datasets:[
+        {label:'Actual/FC',data:hp.rev,backgroundColor:'#185FA5'},
+        {label:'Budget',data:hp.revBudget,backgroundColor:'rgba(211,209,199,.7)'}
+      ]},options:bo()});
+      mc2('c-q-hp-e',{type:'bar',data:{labels:hp.labels,datasets:[{data:hp.ebitda,backgroundColor:hp.ebitda.map(function(v){return v<0?'rgba(216,90,48,.7)':'rgba(29,158,117,.7)';})}]},options:bo()});
+    }
+    if(CO==='all'||CO==='mr'){
+      var mr=DATA.mr.quarterlyByProduct;
+      mc2('c-q-mr',{type:'bar',data:{labels:mr.labels,datasets:[
+        {label:'Otter',data:mr.otter,backgroundColor:'#1D9E75'},
+        {label:'Otter X',data:mr.otterX,backgroundColor:'#5DCAA5'},
+        {label:'Mariner',data:mr.mariner,backgroundColor:'#0F6E56'},
+        {label:'Mariner X',data:mr.marinerX,backgroundColor:'#9FE1CB'},
+        {label:'ANS',data:mr.ans,backgroundColor:'#3D8B6B'},
+        {label:'S&AM',data:mr.sam,backgroundColor:'#C7E8DA'}
+      ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,ticks:TK},y:{stacked:true,ticks:{...TK,callback:function(v){return v+'m'}}}}}});
+    }
+  },50);
+}
+
+function rYr(el){
+  var legendParts=[];
+  if(CO==='all'||CO==='hp')legendParts.push('<span><span class="ld" style="background:#185FA5"></span>HP</span>');
+  if(CO==='all'||CO==='mr')legendParts.push('<span><span class="ld" style="background:#1D9E75"></span>MR</span>');
+  if(CO==='all'||CO==='alva')legendParts.push('<span><span class="ld" style="background:#D85A30"></span>Alva</span>');
+  el.innerHTML='<div class="card"><div class="ct2">Revenue 2022–2026 — '+(CO==='all'?'by company':DATA[CO].name)+' (NOKm)</div>'+
+    '<div class="leg">'+legendParts.join('')+'</div>'+
+    '<div style="position:relative;height:220px"><canvas id="c-yr-rev"></canvas></div></div>'+
+    '<div class="g2">'+
+      '<div class="card"><div class="ct2">EBITDA / operating result trend (NOKm)</div>'+
+        '<div style="position:relative;height:195px"><canvas id="c-yr-eb"></canvas></div></div>'+
+      '<div class="card"><div class="ct2">Gross margin % YoY</div>'+
+        '<div style="position:relative;height:195px"><canvas id="c-yr-gp"></canvas></div></div>'+
+    '</div>'+
+    '<div class="card"><div class="ct2">Annual KPI summary</div>'+
+      '<div style="overflow-x:auto"><table><thead><tr><th>Company</th><th>Year</th><th>Revenue</th><th>YoY Δ</th><th>EBITDA/Op.result</th><th>GP%</th></tr></thead><tbody id="yr-table-body"></tbody></table></div>'+
+      (CO==='all'||CO==='mr'?'<div class="note">MR 2025 EBITDA corrected to "Driftsresultat" (2.3m) from Dec 2025 report — supersedes earlier draft figure of 24.0m, which conflated EBITDA with a different metric.</div>':'')+
+    '</div>';
+  setTimeout(function(){
+    var hy=DATA.hp.yearly, my=DATA.mr.yearly, ay=DATA.alva.yearly;
+    var allYrs=['2022','2023','2024','2025','2026E'];
+    function alignTo(yrly,years,key){return years.map(function(y){var idx=yrly.labels.indexOf(y);return idx>=0?yrly[key][idx]:null;});}
+    function alignAlva(years,key){return years.map(function(y){var idx=ay.labels.indexOf(y==='2026E'?'2026B':y);return idx>=0?ay[key][idx]:null;});}
+
+    var revDatasets=[];
+    if(CO==='all'||CO==='hp')revDatasets.push({label:'HP',data:alignTo(hy,allYrs,'rev'),backgroundColor:'#185FA5'});
+    if(CO==='all'||CO==='mr')revDatasets.push({label:'MR',data:alignTo(my,allYrs,'rev'),backgroundColor:'#1D9E75'});
+    if(CO==='all'||CO==='alva')revDatasets.push({label:'Alva',data:alignAlva(allYrs,'rev'),backgroundColor:'#D85A30'});
+    mc2('c-yr-rev',{type:'bar',data:{labels:allYrs,datasets:revDatasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,ticks:TK},y:{stacked:true,ticks:{...TK,callback:function(v){return v+'m'}}}}}});
+
+    var ebDatasets=[];
+    if(CO==='all'||CO==='hp')ebDatasets.push({label:'HP',data:alignTo(hy,allYrs,'ebitda'),borderColor:'#185FA5',backgroundColor:'transparent',tension:.3,borderWidth:2,pointRadius:3});
+    if(CO==='all'||CO==='mr')ebDatasets.push({label:'MR',data:alignTo(my,allYrs,'ebitda'),borderColor:'#1D9E75',backgroundColor:'transparent',tension:.3,borderWidth:2,pointRadius:3});
+    if(CO==='all'||CO==='alva')ebDatasets.push({label:'Alva',data:alignAlva(allYrs,'ebitda'),borderColor:'#D85A30',backgroundColor:'transparent',tension:.3,borderWidth:2,pointRadius:3});
+    mc2('c-yr-eb',{type:'line',data:{labels:allYrs,datasets:ebDatasets},options:bo()});
+
+    var gpDatasets=[];
+    if(CO==='all'||CO==='hp')gpDatasets.push({label:'HP',data:alignTo(hy,allYrs,'gm'),borderColor:'#185FA5',backgroundColor:'transparent',tension:.3,borderWidth:2,pointRadius:3});
+    if(CO==='all'||CO==='mr')gpDatasets.push({label:'MR',data:alignTo(my,allYrs,'gm'),borderColor:'#1D9E75',backgroundColor:'transparent',tension:.3,borderWidth:2,pointRadius:3});
+    if(CO==='all'||CO==='alva')gpDatasets.push({label:'Alva',data:alignAlva(allYrs,'gm'),borderColor:'#D85A30',backgroundColor:'transparent',tension:.3,borderWidth:2,pointRadius:3});
+    mc2('c-yr-gp',{type:'line',data:{labels:allYrs,datasets:gpDatasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:TK},y:{min:0,max:105,ticks:{...TK,callback:function(v){return v+'%'}}}}}});
+
+    var rows='';
+    var companiesToShow=[];
+    if(CO==='all'||CO==='hp')companiesToShow.push({nm:'HP',d:hy});
+    if(CO==='all'||CO==='mr')companiesToShow.push({nm:'MR',d:my});
+    if(CO==='all'||CO==='alva')companiesToShow.push({nm:'Alva',d:ay});
+    companiesToShow.forEach(function(c){
+      c.d.labels.forEach(function(y,i){
+        var prev=i>0?c.d.rev[i-1]:null;
+        var pct=prev?((c.d.rev[i]-prev)/Math.abs(prev)*100).toFixed(1)+'%':null;
+        rows+='<tr><td>'+(i===0?'<strong>'+c.nm+'</strong>':'')+'</td><td>'+y+'</td><td>'+c.d.rev[i].toFixed(1)+'m</td><td>'+(pct?'<span class="'+(parseFloat(pct)>0?'pos':'neg')+'">'+(parseFloat(pct)>0?'+':'')+pct+'</span>':'—')+'</td><td class="'+(c.d.ebitda[i]<0?'neg':'pos')+'">'+c.d.ebitda[i].toFixed(1)+'m</td><td>'+(c.d.gm[i]!==null?c.d.gm[i]+'%':'—')+'</td></tr>';
+      });
+    });
+    document.getElementById('yr-table-body').innerHTML=rows;
+  },50);
+}
+
+go();
+</script>
+</body>
+</html>
